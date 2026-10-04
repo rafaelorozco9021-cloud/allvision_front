@@ -20,8 +20,7 @@
       <header class="article__head">
         <div class="article__kicker" :style="{ '--kicker-color': accent }">
           <span class="article__kicker-rule" aria-hidden="true"></span>
-          <a v-if="news.sourceUrl" :href="news.sourceUrl" target="_blank" rel="noopener" class="article__kicker-link">{{ news.source }} ↗</a>
-          <span v-else>{{ news.source }}</span>
+          <span class="article__kicker-link">AllVision</span>
         </div>
         <h1 class="article__title">{{ news.title }}</h1>
         <div class="article__byline">
@@ -34,7 +33,6 @@
       <!-- Imagen principal (miniatura unica) -->
       <figure v-if="activeImage" class="article__figure">
         <img :src="activeImage" :alt="news.title" class="article__image" @error="hideThumb" />
-        <figcaption class="article__caption">Imagen: {{ news.source }}</figcaption>
       </figure>
       <figure v-else class="article__figure article__figure--empty">
         <ImageUnavailable
@@ -48,10 +46,14 @@
       <!-- Cuerpo -->
       <div class="article__body">
         <p class="article__summary">{{ news.summary }}</p>
-        <p class="article__source-note">
-          Esta información fue publicada originalmente por <strong>{{ news.source }}</strong> en
-          <a :href="news.url" target="_blank" rel="noopener" class="article__inline-link">el artículo original</a>.
-        </p>
+        
+        <!-- Análisis generado por IA -->
+        <article v-if="news.aiAnalysis" class="article__opinion">
+          <h3 class="article__opinion-title">Nuestra perspectiva</h3>
+          <p class="article__opinion-text">{{ news.aiAnalysis }}</p>
+        </article>
+
+
 
         <div class="article__share">
           <span class="article__share-label">Compartir</span>
@@ -78,26 +80,7 @@
         </div>
       </div>
 
-      <a :href="news.url" target="_blank" rel="noopener" class="article__original">
-        Leer más en {{ news.source }}
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
-      </a>
 
-      <!-- Cobertura: otros medios con la misma historia -->
-      <section v-if="othersCoverage.length" class="article__coverage">
-        <h2 class="article__coverage-title">Esta historia también la cubren</h2>
-        <ul class="article__coverage-list">
-          <li v-for="c in othersCoverage" :key="c.id" class="article__coverage-item">
-            <a :href="c.url" target="_blank" rel="noopener" class="article__coverage-link">
-              <span class="article__coverage-source">{{ c.source }} ↗</span>
-              <span class="article__coverage-headline">{{ c.title }}</span>
-            </a>
-          </li>
-        </ul>
-      </section>
 
       <!-- Relacionadas -->
       <section v-if="related.length" class="article__related">
@@ -147,9 +130,7 @@ const gallery = computed(() => {
 const activeImage = computed(() => gallery.value[activeIndex.value] || gallery.value[0]);
 
 const related = computed(() => store.trending.filter((n) => n.id !== news.value?.id).slice(0, 3));
-const othersCoverage = computed(() =>
-  store.coverage.filter((c) => c.id !== news.value?.id),
-);
+
 
 const shareUrl = computed(() => {
   return typeof window !== 'undefined' ? encodeURIComponent(window.location.href) : '';
@@ -314,18 +295,51 @@ watch(
   display: block;
   box-shadow: var(--zc-shadow-sm);
 }
-.article__caption {
-  font-size: 0.75rem;
-  color: var(--zc-faint);
-  padding: 0.5rem 0.2rem 0;
-  font-style: italic;
-}
+
 
 /* Cuerpo */
 .article__body {
   margin-top: 1.25rem;
 }
 .article__summary {
+  font-family: var(--font-serif);
+  font-size: 1.13rem;
+  line-height: 1.8;
+  color: var(--zc-body);
+  margin: 0 0 1.4rem;
+}
+.article__opinion {
+  background: var(--zc-surface);
+  border: 1px solid var(--zc-border);
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  margin: 1.2rem 0 1.6rem;
+}
+.article__opinion-title {
+  font-family: var(--font-condensed);
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--zc-primary);
+  margin: 0 0 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.article__opinion-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--zc-primary);
+  border-radius: 50%;
+}
+.article__opinion-text {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--zc-body);
+  margin: 0;
+}
+
   font-family: var(--font-serif);
   font-size: 1.13rem;
   line-height: 1.8;
@@ -341,18 +355,7 @@ watch(
   color: var(--zc-primary);
   padding-right: 0.5rem;
 }
-.article__source-note {
-  font-size: 0.88rem;
-  color: var(--zc-muted);
-  border-left: 3px solid var(--zc-border-strong);
-  padding-left: 0.9rem;
-  margin: 0 0 1.6rem;
-}
-.article__inline-link {
-  color: var(--zc-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
+
 
 /* Compartir */
 .article__share {
@@ -398,76 +401,7 @@ watch(
   margin-left: 0.3rem;
 }
 
-/* Botón original */
-.article__original {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #fff;
-  background: var(--zc-primary);
-  font-family: var(--font-condensed);
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  padding: 0.75rem 1.3rem;
-  border-radius: 6px;
-  text-decoration: none;
-  transition: background 0.15s;
-  margin-bottom: 2.5rem;
-}
-.article__original:hover {
-  background: var(--zc-primary-strong);
-}
 
-/* Cobertura en otros medios */
-.article__coverage {
-  margin-top: 2rem;
-  border: 1px solid var(--zc-border);
-  border-radius: 8px;
-  padding: 1.1rem 1.25rem;
-  background: var(--zc-surface);
-}
-.article__coverage-title {
-  font-family: var(--font-condensed);
-  font-size: 0.95rem;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--zc-ink);
-  margin: 0 0 0.8rem;
-}
-.article__coverage-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-.article__coverage-link {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-  text-decoration: none;
-}
-.article__coverage-link:hover .article__coverage-headline {
-  color: var(--zc-primary);
-  text-decoration: underline;
-}
-.article__coverage-source {
-  font-family: var(--font-condensed);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--zc-primary);
-  white-space: nowrap;
-}
-.article__coverage-headline {
-  font-size: 0.9rem;
-  color: var(--zc-body);
-  line-height: 1.45;
-}
 
 /* Relacionadas */
 .article__related {

@@ -76,6 +76,14 @@ const imperdibles = computed<NewsItem[]>(() => {
         </div>
       </section>
 
+      <!-- Tarjetas con solo título y gancho (sin contenido copiado) -->
+      <section v-if="imperdibles.length" class="home-section">
+        <SectionTitle>Imperdibles</SectionTitle>
+        <div class="imperdibles-grid">
+          <NewsCard v-for="news in imperdibles" :key="news.id" :news="news" variant="tall" :showSummary="false" />
+        </div>
+      </section>
+
       <!-- Lo último: digest cronológico -->
       <section v-if="latest.length" class="home-section">
         <SectionTitle>

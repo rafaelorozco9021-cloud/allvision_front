@@ -25,11 +25,6 @@
         :url="news.url"
         compact
       />
-      <span
-        v-if="news.sourceCount > 1"
-        class="news-card__rep"
-        :title="`Esta noticia aparecio en ${news.sourceCount} medios`"
-      >×{{ news.sourceCount }}</span>
       <a
         v-if="news.mainImage"
         :href="news.url"
@@ -43,23 +38,14 @@
 
     <div class="news-card__body">
       <div class="news-card__meta">
-        <a
-          v-if="news.sourceUrl"
-          :href="news.sourceUrl"
-          target="_blank"
-          rel="noopener"
-          class="news-card__tag"
-          @click.stop
-          :title="`Ver portada de ${news.source}`"
-        >{{ news.source }} ↗</a>
-        <span v-else class="news-card__tag">{{ news.source }}</span>
+        <span class="news-card__tag">{{ news.source }}</span>
         <span class="news-card__dot" aria-hidden="true"></span>
         <span class="news-card__time"><TimeAgo :datetime="news.publishedAt" /></span>
       </div>
-      <h3 class="news-card__title">{{ truncate(news.title, limit) }}</h3>
-      <a :href="news.url" target="_blank" rel="noopener" class="news-card__readmore" @click.stop>
-        Leer más →
-      </a>
+      <h3 class="news-card__title">{{ truncate(news.title, limit) }}</a>
+      </h3>
+      <p v-if="showSummary" class="news-card__summary">{{ truncate(news.summary, 80) }}</p>
+
     </div>
   </article>
 </template>
@@ -76,8 +62,9 @@ const props = withDefaults(
   defineProps<{
     news: NewsItem;
     variant?: 'default' | 'large' | 'tall' | 'compact';
+    showSummary?: boolean;
   }>(),
-  { variant: 'default' },
+  { variant: 'default', showSummary: true },
 );
 
 const router = useRouter();
@@ -120,20 +107,7 @@ function navigate() {
   background: var(--zc-surface);
   position: relative;
 }
-.news-card__rep {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: var(--zc-primary);
-  color: #fff;
-  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
+
 /* Credito de la fotografia sobre la imagen: atribucion visible (opcion B). */
 .news-card__credit {
   position: absolute;
@@ -234,15 +208,13 @@ function navigate() {
 a.news-card__tag:hover {
   text-decoration: underline;
 }
-.news-card__readmore {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--zc-primary);
-  text-decoration: none;
-  align-self: flex-start;
-}
-.news-card__readmore:hover {
-  text-decoration: underline;
+
+.news-card__summary {
+  font-size: 0.82rem;
+  color: var(--zc-muted);
+  line-height: 1.5;
+  margin: 0.4rem 0 0.6rem;
+  font-style: italic;
 }
 .news-card__dot {
   width: 3px;

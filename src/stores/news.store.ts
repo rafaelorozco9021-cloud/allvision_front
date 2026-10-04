@@ -8,7 +8,7 @@ export const useNewsStore = defineStore('news', () => {
   const trending = ref<NewsItem[]>([]);
   const selectedNews = ref<NewsItem | null>(null);
   const coverage = ref<CoverageItem[]>([]);
-  const filters = ref<{ source: string; category: string; search: string }>({ source: '', category: '', search: '' });
+  const filters = ref<{ source: string; category: string; search: string; date: string }>({ source: '', category: '', search: '', date: '' });
   const loading = ref(false);
   const error = ref<string | null>(null);
   const total = ref(0);
@@ -26,7 +26,7 @@ export const useNewsStore = defineStore('news', () => {
         (n) => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q),
       );
     }
-    return result.sort((a, b) => b.sourceCount - a.sourceCount || b.viralScore - a.viralScore);
+    return result.sort((a, b) => b.sourceCount - a.sourceCount || b.viralScore - a.viralScore || new Date(b.publishedAt) - new Date(a.publishedAt));
   });
 
   async function fetchNews(reset = false) {
@@ -40,6 +40,7 @@ export const useNewsStore = defineStore('news', () => {
           page: p,
           source: filters.value.source || undefined,
           category: filters.value.category && filters.value.category !== 'generales' ? filters.value.category : undefined,
+          date: filters.value.date || undefined,
         },
       })) as unknown as NewsListResponse;
       if (reset) {
@@ -95,6 +96,25 @@ export const useNewsStore = defineStore('news', () => {
   }
 
   function setFilter(key: string, value: string) {
+    if (key === 'date') {
+      // Formato esperado: DD-MM-YYYY
+      const dateRegex = /^(\d{2})-(\d{2})-(\d{4})$/;
+      const match = value.match(dateRegex);
+      if (match) {
+        // Ya viene en formato correcto, validar que sea una fecha real
+        const day = parseInt(match[1], 10);
+        const month = parseInt(match[2], 10);
+        const year = parseInt(match[3], 10);
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 2000) {
+          (filters.value as any)[key] = value;
+          return;
+        }
+      }
+      // Si no es formato válido, poner vacío y mostrar warning en consola
+      console.warn(`Fecha inválida para filter 'date': expected DD-MM-YYYY, got: "${value}"`);
+      (filters.value as any)[key] = '';
+      return;
+    }
     (filters.value as any)[key] = value;
   }
 

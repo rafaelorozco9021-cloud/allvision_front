@@ -16,6 +16,8 @@ export interface NewsItem {
   socialMetrics: { shares?: number; likes?: number; comments?: number } | null;
   /** La fuente no autoriza republicar su fotografia (politica de imagenes). */
   imagesBlocked?: boolean;
+  /** Análisis generado por IA sobre la noticia. */
+  aiAnalysis?: string | null;
 }
 
 export interface NewsListResponse {
