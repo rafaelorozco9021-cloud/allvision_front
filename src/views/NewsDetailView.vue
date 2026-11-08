@@ -340,12 +340,6 @@ watch(
   margin: 0;
 }
 
-  font-family: var(--font-serif);
-  font-size: 1.13rem;
-  line-height: 1.8;
-  color: var(--zc-body);
-  margin: 0 0 1.4rem;
-}
 .article__summary::first-letter {
   float: left;
   font-family: var(--font-serif);

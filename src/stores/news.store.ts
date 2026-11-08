@@ -26,7 +26,7 @@ export const useNewsStore = defineStore('news', () => {
         (n) => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q),
       );
     }
-    return result.sort((a, b) => b.sourceCount - a.sourceCount || b.viralScore - a.viralScore || new Date(b.publishedAt) - new Date(a.publishedAt));
+    return result.sort((a, b) => (b.sourceCount || 0) - (a.sourceCount || 0) || (b.viralScore || 0) - (a.viralScore || 0) || new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
   });
 
   async function fetchNews(reset = false) {
@@ -119,7 +119,7 @@ export const useNewsStore = defineStore('news', () => {
   }
 
   function clearFilters() {
-    filters.value = { source: '', category: '', search: '' };
+    filters.value = { source: '', category: '', search: '', date: '' };
   }
 
   return {

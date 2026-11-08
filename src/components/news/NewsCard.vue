@@ -42,8 +42,7 @@
         <span class="news-card__dot" aria-hidden="true"></span>
         <span class="news-card__time"><TimeAgo :datetime="news.publishedAt" /></span>
       </div>
-      <h3 class="news-card__title">{{ truncate(news.title, limit) }}</a>
-      </h3>
+      <h3 class="news-card__title">{{ truncate(news.title, limit) }}</h3>
       <p v-if="showSummary" class="news-card__summary">{{ truncate(news.summary, 80) }}</p>
 
     </div>
