@@ -26,7 +26,7 @@ export const useNewsStore = defineStore('news', () => {
         (n) => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q),
       );
     }
-    return result.sort((a, b) => (b.sourceCount || 0) - (a.sourceCount || 0) || (b.viralScore || 0) - (a.viralScore || 0) || new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+    return result.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime() || (b.sourceCount || 0) - (a.sourceCount || 0) || (b.viralScore || 0) - (a.viralScore || 0));
   });
 
   async function fetchNews(reset = false) {
