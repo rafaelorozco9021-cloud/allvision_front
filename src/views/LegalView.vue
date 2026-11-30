@@ -139,22 +139,38 @@
       <h3>Qué recopilamos</h3>
       <p>
         <strong>No hay registro de usuarios.</strong> No usamos cookies propias, ni Google
-        Analytics, ni ningún script de seguimiento o publicidad. No existe formulario de
-        suscripción, newsletter ni perfil.
+        Analytics, ni ningún script de seguimiento o publicidad. Si quieres recibir noticias,
+        hay un formulario de suscripción donde nos das voluntariamente tu nombre, tu correo
+        electrónico (opcional) y tu número de WhatsApp. El correo solo se usa para el boletín
+        <strong>si marcas explícitamente la casilla de autorización</strong>; el WhatsApp se usa
+        para el canal de difusión si marcas su casilla correspondiente. Son consentimientos
+        independientes.
       </p>
 
       <h3>Qué guardamos en el servidor</h3>
       <ul>
         <li>El titular, un fragmento breve, la URL y el medio de cada nota que encontramos.</li>
         <li>La dirección IP de las peticiones, en el registro temporal del servidor y de la base de datos.</li>
-        <li>El número de WhatsApp, solo si te suscribes voluntariamente al canal de diffusion.</li>
+        <li>
+          Si te suscribes: nombre, correo, número de WhatsApp, fecha y hora del consentimiento,
+          IP y navegador desde el que se dio, y versión de esta política. Lo conservamos como
+          prueba de que autorizaste cada canal.
+        </li>
       </ul>
+
+      <h3>Base legal y finalidad</h3>
+      <p>
+        Tratamos esos datos únicamente con tu <strong>consentimiento</strong>, para enviarte las
+        noticias por WhatsApp y, si lo autorizaste por separado, el boletín por correo. Puedes
+        retirar el consentimiento cuando quieras. Conservamos los datos hasta que pides la baja
+        o dejamos de enviar el servicio.
+      </p>
 
       <h3>A quién se envían esos datos</h3>
       <ul>
         <li>
           <strong>Neon</strong> — base de datos en Estados Unidos. Ahí queda el histórico de
-          notas, incluyendo los títulos originales de los medios.
+          notas y tus datos de suscriptor, incluidos nombre, correo y fecha de consentimiento.
         </li>
         <li>
           <strong>NVIDIA</strong> — al reescribir un titular, el texto del titular viaja a su API
@@ -163,15 +179,23 @@
         </li>
         <li>
           <strong>Evolution API</strong> — si te suscribes al canal de WhatsApp, tu número y los
-          mensajes se envían a ese proveedor para hacer el envío.
+          mensajes se envían a ese proveedor para hacer el envío. Tu correo <strong>no</strong> se
+          envía a Evolution API.
         </li>
       </ul>
 
+      <h3>Cómo darte de baja</h3>
+      <p>
+        Puedes retirar tu consentimiento de WhatsApp escribiendo a
+        <a :href="`mailto:${contact}`">{{ contact }}</a>. Para el correo, cada mensaje incluye un
+        enlace de baja con un token único que elimina tu autorización al instante.
+      </p>
+
       <h3>Tus derechos</h3>
       <p>
-        Puedes pedir información sobre tus datos, corregirlos o que se eliminen escribiendo a
-        <a :href="`mailto:${contact}`">{{ contact }}</a>. Responderemos en menos de 15 días
-        hábiles.
+        Puedes pedir información sobre tus datos, corregirlos, oponerte al tratamiento o que se
+        eliminen escribiendo a <a :href="`mailto:${contact}`">{{ contact }}</a>. Responderemos en
+        menos de 15 días hábiles.
       </p>
     </section>
 

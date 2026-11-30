@@ -47,6 +47,28 @@
           </label>
         </div>
 
+        <div class="newsletter__consents">
+          <label class="newsletter__consent">
+            <input v-model="whatsappConsent" type="checkbox" required />
+            <span>
+              Acepto recibir noticias por <strong>WhatsApp</strong> cada 30 minutos.
+            </span>
+          </label>
+          <label class="newsletter__consent">
+            <input v-model="emailConsent" type="checkbox" />
+            <span>
+              Autorizo el uso de mi correo electrónico para recibir el boletín y
+              comunicaciones de AllVision. Puedo darme de baja en cualquier momento.
+            </span>
+          </label>
+        </div>
+
+        <p class="newsletter__legal">
+          Al suscribirte aceptas nuestra
+          <router-link to="/legal#privacidad">política de privacidad</router-link>.
+          Guardamos la fecha, IP y navegador como prueba de tu consentimiento.
+        </p>
+
         <button type="submit" class="newsletter__btn" :disabled="sending">
           {{ sending ? 'Enviando...' : 'Suscribirme' }}
         </button>
@@ -59,6 +81,7 @@
         <p class="newsletter__done-text">
           Te suscribiste al {{ maskedPhone }}. Recibirás las noticias más importantes
           automáticamente.
+          <template v-if="emailConsentDone"> También autorizaste el boletín por correo.</template>
         </p>
       </div>
     </div>
@@ -72,6 +95,9 @@ import apiClient from '../../services/api-client';
 const name = ref('');
 const email = ref('');
 const phone = ref('');
+const whatsappConsent = ref(false);
+const emailConsent = ref(false);
+const emailConsentDone = ref(false);
 const sending = ref(false);
 const done = ref(false);
 const error = ref('');
@@ -90,6 +116,14 @@ async function submit() {
     error.value = 'El número debe tener al menos 10 dígitos.';
     return;
   }
+  if (!whatsappConsent.value) {
+    error.value = 'Debes aceptar recibir noticias por WhatsApp.';
+    return;
+  }
+  if (emailConsent.value && !email.value) {
+    error.value = 'Ingresa tu correo para autorizar el boletín.';
+    return;
+  }
   if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
     error.value = 'Revisa el formato del correo.';
     return;
@@ -101,11 +135,17 @@ async function submit() {
       phoneNumber: phone.value,
       email: email.value,
       name: name.value,
+      whatsappConsent: whatsappConsent.value,
+      emailConsent: emailConsent.value,
+      policyVersion: '2026-11-30',
     });
+    emailConsentDone.value = emailConsent.value;
     done.value = true;
     name.value = '';
     email.value = '';
     phone.value = '';
+    whatsappConsent.value = false;
+    emailConsent.value = false;
   } catch (e: any) {
     error.value =
       e?.response?.status === 404
@@ -201,6 +241,41 @@ async function submit() {
 }
 .newsletter__input::placeholder {
   color: #9aa1a9;
+}
+.newsletter__consents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+  margin-top: 0.3rem;
+}
+.newsletter__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #d5d9de;
+  cursor: pointer;
+}
+.newsletter__consent input {
+  margin-top: 0.15rem;
+  accent-color: var(--zc-primary);
+  flex-shrink: 0;
+}
+.newsletter__consent strong {
+  color: #fff;
+}
+.newsletter__legal {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #8d949c;
+  text-align: left;
+}
+.newsletter__legal a {
+  color: #ffd5db;
+  text-decoration: underline;
 }
 .newsletter__btn {
   padding: 0.8rem 1.5rem;
